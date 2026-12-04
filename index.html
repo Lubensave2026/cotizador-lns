@@ -1716,7 +1716,7 @@ class Component extends DCLogic {
     let serv = this.state.serv || await this.idbGet('serv'); if (!serv) { try { serv = await (await fetch('servicios.json')).json(); } catch (e) { serv = null; } }
     this.setState({ base, serv, baseSrc: 'Base propia de este navegador · procesado ' + this.fd(base.meta.built) });
   }
-  editHashFijo() { return '4bd99703090d1895de665b99907b9d88999fc8c8544bb08d89c464d4f3e71ae0'; }
+  editHashFijo() { return '5893d58a709490d1386f3f66d25cab6c61cf04f6a1a6862d76586357ea559600'; }
   async setEditCode() {
     const a = window.prompt('Nuevo código de edición del equipo (mínimo 4 caracteres). Reemplaza el anterior:'); if (a === null) return;
     if (a.trim().length < 4) { window.alert('Debe tener al menos 4 caracteres.'); return; }
