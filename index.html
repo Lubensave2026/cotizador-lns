@@ -371,7 +371,7 @@
             <div style="width: 6px; flex: none; background: {{ it.urgBg }};"></div>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <input class="input" value="{{ it.name }}" onChange="{{ it.onName }}" style="flex: 1; min-width: 200px; font-weight: 800; font-size: 17px; border-color: transparent; padding-left: 0; background: transparent;">
+                <span style="flex: 1; min-width: 200px; display: flex; align-items: center; gap: 6px;"><input class="input" value="{{ it.name }}" onChange="{{ it.onName }}" title="Clic para cambiar el nombre de este punto" style="flex: 1; min-width: 0; font-weight: 800; font-size: 17px; border-color: transparent; border-bottom: 1px dashed #9a9696; padding-left: 0; background: transparent;"><span aria-hidden="true" title="Se puede renombrar" style="font-size: 14px; color: #605d5d;">✎</span></span>
                 <div class="seg">
                   <button onClick="{{ it.onRojo }}" style="border: none; font: inherit; font-size: 13px; padding: 7px 11px; cursor: pointer; background: {{ it.rojoBg }}; color: {{ it.rojoFg }};">Urgente</button>
                   <button onClick="{{ it.onAmarillo }}" style="border: none; border-left: 1px solid var(--color-divider); font: inherit; font-size: 13px; padding: 7px 11px; cursor: pointer; background: {{ it.amaBg }}; color: #000;">Recomendado</button>
