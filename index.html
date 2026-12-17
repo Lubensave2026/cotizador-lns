@@ -547,6 +547,7 @@
         <button class="btn btn-secondary" onClick="{{ copyLink }}" disabled="{{ envLocked }}">{{ copyLabel }}</button>
         <button class="btn btn-secondary" onClick="{{ copyLinkPdf }}" disabled="{{ envLocked }}">{{ copyPdfLabel }}</button>
         <button class="btn btn-secondary" onClick="{{ sendWa }}" disabled="{{ envLocked }}">Enviar por WhatsApp</button>
+        <sc-if value="{{ canDsc }}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary" onClick="{{ abrirDsc }}">Descuentos (equipo)</button></sc-if>
         <button class="btn" onClick="{{ doPrint }}" disabled="{{ locked }}" style="background: #000; color: #FFE500; font-weight: 800;" style-hover="background: #2d2b2b;">Descargar PDF</button>
       </div>
       <div class="field" style="max-width: 760px;"><label>Observaciones finales (las ve el cliente; escríbelas antes de enviar)</label><textarea class="input" value="{{ quote.obsF }}" onChange="{{ setObsF }}" placeholder="Ej. Lo hablado con el cliente: se puede reprogramar la cita, el repuesto llega en 2 días." style="min-height: 72px; resize: vertical; background: #fff;"></textarea></div>
