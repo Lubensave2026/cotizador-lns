@@ -1682,7 +1682,7 @@ class Component extends DCLogic {
     try {
       const ot = this.otDe(q); if (!ot || !(q.items || []).length) return;
       const db = await this.fbDb(); if (!db) { this.setState({ msg: 'No se pudo guardar en la nube (sin conexión con Firebase). El link del cliente sigue funcionando.' }); this.saveFail('sin conexión'); return; }
-      const key = this.fbKey(ot);
+      const key = this.fbKey(ot); if (this._kOt && this._kOt !== key) this._k = null; this._kOt = key;
       // Un solo k por orden: si ya hay uno vigente en autorizaciones/{OT}/k se reutiliza, así los links ya enviados siguen mostrando la última versión.
       if (!this._k) { try { const a = await this.fbGet(db, 'cotizador/autorizaciones/' + key); if (a && /^[A-Za-z0-9]{4,20}$/.test(a.k || '')) this._k = a.k; } catch (e) {} this._k = this._k || this.newCode(); }
       await db.ref('cotizador/presupuestos/' + key + '-' + this._k).set({ ot: String(ot), cliente: q.cliente || '', vehiculo: q.vehiculo || '', placa: q.placa || '', ts: Date.now(), estado: 'completo', json: JSON.stringify(this.clientPayload(q)) });
@@ -1694,7 +1694,7 @@ class Component extends DCLogic {
   }
   // k vigente de la OT en cotizador/autorizaciones/{OT}/k (solo cuando el presupuesto quedó confirmado o enviado): TallerFLOW lo lee para que sus botones apunten al último.
   tituloEnvio(q) { const v = String(q.vehiculo || '').trim().replace(/\s+/g, ' ').toUpperCase(), o = String(q.or || '').trim(); return ('PRESUPUESTO' + (v ? ' ' + v : '') + (/^EST-/i.test(o) ? '' : /^P-\d+$/i.test(o) ? ' No. ' + o : /^\d+$/.test(o) ? ' ORDEN ' + o : o ? ' PLACA ' + o : '')).trim(); }
-  otDe(q) { return this._tfOt || (q && q.estimado && q.or ? String(q.or) : ''); }
+  otDe(q) { if (this._tfOt) return this._tfOt; const o = String((q && q.or) || '').trim(); if (q && q.estimado) return o; return /^[0-9]{3,7}$/.test(o) && this.esEquipo() ? o : ''; }
   async publicarK(db, key, ot) { ot = ot || this._tfOt;
     try { const ref = db.ref('cotizador/autorizaciones/' + key), r = await this.fbGet(db, 'cotizador/autorizaciones/' + key);
       if (r) await ref.update({ k: this._k }); else await ref.set({ ot: String(ot), ts: Date.now(), sel: '{}', k: this._k });
