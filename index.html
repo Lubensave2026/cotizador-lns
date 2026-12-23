@@ -103,6 +103,7 @@
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="btn btn-secondary" onClick="{{ changePin }}">Cambiar PIN</button>
             <button class="btn btn-secondary" onClick="{{ setEditCode }}">Código de edición del equipo</button>
+            <button class="btn btn-secondary" onClick="{{ setAdminCode }}">Cambiar código de administrador</button>
             <button class="btn" onClick="{{ lock }}" style="background: #000; color: #FFE500; font-weight: 800;" style-hover="background: #2d2b2b;">Bloquear Base</button>
           </div>
         </div>
@@ -862,7 +863,7 @@ class Component extends DCLogic {
   F() { return 1 + this.num(this.state.settings.iva) / 100; }
   r2(n) { return Math.round(n * 100) / 100; }
   emptyQ() { return { ivaIncl: true, link: '', or: '', cliente: '', tel: '', asesor: '', placa: '', km: '', vehiculo: '', anio: '', texto: '', items: [], okP: null, okS: null, obs: '', obsP: '', obsF: '', obsA: '', dv: 2 }; }
-  state = { cargaNube: (() => { try { const P = new URLSearchParams(location.search); return !!((P.get('k') || (location.hash.match(/^#\??k=([A-Za-z0-9]+)/) || [])[1] || '').trim() && (P.get('ot') || P.get('presupuesto')) && !/^#[qt]=/.test(location.hash)); } catch (e) { return false; } })(), cargaError: '', adminDev: (() => { try { return localStorage.getItem('lns-admin-dev') === '9f2a55eb9abd8d40a26bc2387de86a878781fd9af2eec049a50382f5bb15cdeb'; } catch (e) { return false; } })(), step: 2, base: null, baseSrc: '', loading: true, msg: '', parseMsg: '', pdfName: '', settings: this.defS(), quote: { ...this.emptyQ(), texto: this.sample(), link: 'https://vehi.mobi/N8XwaN', ivaIncl: true }, clientOnly: false, printing: false, copied: '', addName: '', pinField: 1, pinHash: (() => { try { return localStorage.getItem('lns-pin') || ''; } catch (e) { return ''; } })(), baseOpen: (() => { try { return sessionStorage.getItem('lns-base-open') === '1' && !!localStorage.getItem('lns-pin'); } catch (e) { return false; } })(), pinChanging: false, pin1: '', pin2: '', pinMsg: '', open: {}, serv: null, servSrc: '' };
+  state = { cargaNube: (() => { try { const P = new URLSearchParams(location.search); return !!((P.get('k') || (location.hash.match(/^#\??k=([A-Za-z0-9]+)/) || [])[1] || '').trim() && (P.get('ot') || P.get('presupuesto')) && !/^#[qt]=/.test(location.hash)); } catch (e) { return false; } })(), cargaError: '', adminDev: (() => { try { const d = localStorage.getItem('lns-admin-dev'); return !!d && (d === 'c31c3eed647004f22e359bffee579e52db7257b33fe86992b52864e83e545ca7' || d === localStorage.getItem('lns-admin-nube')); } catch (e) { return false; } })(), step: 2, base: null, baseSrc: '', loading: true, msg: '', parseMsg: '', pdfName: '', settings: this.defS(), quote: { ...this.emptyQ(), texto: this.sample(), link: 'https://vehi.mobi/N8XwaN', ivaIncl: true }, clientOnly: false, printing: false, copied: '', addName: '', pinField: 1, pinHash: (() => { try { return localStorage.getItem('lns-pin') || ''; } catch (e) { return ''; } })(), baseOpen: (() => { try { return sessionStorage.getItem('lns-base-open') === '1' && !!localStorage.getItem('lns-pin'); } catch (e) { return false; } })(), pinChanging: false, pin1: '', pin2: '', pinMsg: '', open: {}, serv: null, servSrc: '' };
 
   componentWillUnmount() { window.removeEventListener('keydown', this._pinKey); window.removeEventListener('keydown', this._gridKey); }
   async componentDidMount() {
@@ -892,6 +893,7 @@ class Component extends DCLogic {
     window.addEventListener('keydown', this._gridKey);
     // Un link #q=/#t= pegado en una pestaña ya abierta no recarga la página: forzar recarga para que se aplique.
     window.addEventListener('hashchange', () => { if (/^#[qt]=/.test(location.hash)) location.reload(); });
+    this.syncAdmin();
     this.lib = await import(new URL('./lns-base.js', location.href).href);
     const h = location.hash;
     const m = h.match(/^#([qt])=(.+)$/);
@@ -914,7 +916,7 @@ class Component extends DCLogic {
       const pre = {}; keys.forEach(k => { const v = (P.get(k) || '').trim(); if (v) pre[k] = v; });
       if (P.has('rol')) { const rv = (P.get('rol') || '').toLowerCase().trim(); try { if (rv === 'mario' || rv === 'ricardo') localStorage.setItem('lns-rol', rv); else localStorage.removeItem('lns-rol'); } catch (e) {} try { const u = new URL(location.href); u.searchParams.delete('rol'); history.replaceState(null, '', u.toString()); } catch (e) {} }
       let adm = (P.get('admin') || '').trim(); if (P.has('admin') && (!adm || adm === '1')) adm = (window.prompt('Código de administrador:') || '').trim();
-      if (adm) { if (await this.hash(adm) === this.adminHash()) { try { localStorage.setItem('lns-admin-dev', this.adminHash()); } catch (e) {} this.setState({ adminDev: true, msg: 'Este equipo quedó autorizado como administrador: ya puedes abrir la pestaña Base.' }); }
+      if (adm) { const ha = await this.hash(adm); if (ha === this.adminHash() || ha === await this.adminNube()) { try { localStorage.setItem('lns-admin-dev', ha); } catch (e) {} this.setState({ adminDev: true, msg: 'Este equipo quedó autorizado como administrador: ya puedes abrir la pestaña Base.' }); } else window.alert('Código de administrador incorrecto.');
         try { const u = new URL(location.href); u.searchParams.delete('admin'); history.replaceState(null, '', u.toString()); } catch (e) {} }
       const ot = (P.get('ot') || P.get('presupuesto') || '').trim(); if (ot) { pre.or = ot; this._tfOt = ot; } if (pre.link) pre.link = this.normLink(pre.link); const modo = (P.get('modo') || '').toLowerCase(); if (!ot && (modo === 'consulta' || modo === 'estimado' || modo === 'equipo')) { this._modo = modo; try { localStorage.setItem('lns-equipo', '1'); } catch (e) {} this._pre = true; this.setState(modo !== 'estimado' ? { consOpen: true, step: 2, quote: this.emptyQ() } : { step: 2, quote: { ...this.emptyQ(), estimado: true, or: 'EST-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') } }); }
       const saved = pre.or && !this._hashT ? (this.quoteStore()[pre.or] ? this.richest(this.quoteStore()[pre.or]) : (this.backupStore()[pre.or] || null)) : null;
@@ -2114,7 +2116,17 @@ class Component extends DCLogic {
   }
   sigItems(q) { try { return JSON.stringify(this.clientPayload(q).q.items); } catch (e) { return ''; } }
   // Equipo del administrador: la pestaña Base solo existe en navegadores que abrieron una vez el link con el código secreto.
-  adminHash() { return '9f2a55eb9abd8d40a26bc2387de86a878781fd9af2eec049a50382f5bb15cdeb'; }
+  adminHash() { return 'c31c3eed647004f22e359bffee579e52db7257b33fe86992b52864e83e545ca7'; }
+  // Código de administrador propio (se cambia desde la pestaña Base): vive en la nube; el fijo de arriba queda como código de recuperación.
+  async adminNube() { let v = ''; try { v = localStorage.getItem('lns-admin-nube') || ''; } catch (e) {} try { const db = await this.fbDb(); if (db) { v = (await this.fbGet(db, 'cotizador/config/adminHash')) || ''; localStorage.setItem('lns-admin-nube', v); } } catch (e) {} return v; }
+  async syncAdmin() { let d = ''; try { d = localStorage.getItem('lns-admin-dev') || ''; } catch (e) {} if (!d || d === this.adminHash()) return; if (d !== await this.adminNube()) this.setState({ adminDev: false }); }
+  async cambiarAdminCode() {
+    if (!this.state.adminDev) return;
+    const a = window.prompt('Nuevo código de ADMINISTRADOR (mínimo 8 caracteres, letras y números):'); if (a === null) return; const c = a.trim();
+    if (c.length < 8 || !/[a-z]/i.test(c) || !/\d/.test(c)) { window.alert('Debe tener al menos 8 caracteres, con letras y números.'); return; }
+    if ((window.prompt('Escríbelo otra vez para confirmar:') || '').trim() !== c) { window.alert('No coinciden. No se cambió nada.'); return; }
+    try { const db = await this.fbDb(); if (!db) throw new Error('sin conexión con Firebase'); const h = await this.hash(c); await db.ref('cotizador/config/adminHash').set(h); localStorage.setItem('lns-admin-nube', h); localStorage.setItem('lns-admin-dev', h); window.alert('Código de administrador cambiado. En otros equipos hay que entrar de nuevo con ?admin=1.'); } catch (e) { window.alert('No se pudo cambiar el código: ' + e.message); }
+  }
   // Diagnóstico y actualización manual del historial compartido (para equipos que no ven vehículos ni puntos).
   async sincronizarAhora() {
     this.setState({ histEstado: 'Buscando el historial en la nube…' });
@@ -2437,7 +2449,7 @@ class Component extends DCLogic {
           onHora: e => { const v = e.target.value; if (pc) this.aplicarPc({ ...pc, hora: v }); else this.setState({ pcForm: { ...f, hora: v } }); },
           onMg: e => { const v = limpiaMg(e.target.value); if (pc) this.aplicarPc({ ...pc, mg: v }); else this.setState({ pcForm: { ...f, mg: v } }); },
           onAplicar: () => { this.aplicarPc({ hora: f.hora, mg: limpiaMg(f.mg) }); this.setState({ pcForm: null }); }, onQuitar: () => this.quitarPc() }; })(),
-      setObs: e => this.setQ({ obs: e.target.value }), setObsP: e => this.setQ({ obsP: e.target.value }), setObsF: e => this.setQ({ obsF: e.target.value }), setObsA: e => { this.setQ({ obsA: e.target.value }); this.guardarAcuerdos(e.target.value); }, obsList: [['Observaciones del asesor de partes', q.obsP], ['Observaciones del asesor de servicio', q.obs], ['Observaciones', q.obsF]].filter(x => (x[1] || '').trim()).map(x => ({ label: x[0], text: x[1] })),
+      setAdminCode: () => this.cambiarAdminCode(), setObs: e => this.setQ({ obs: e.target.value }), setObsP: e => this.setQ({ obsP: e.target.value }), setObsF: e => this.setQ({ obsF: e.target.value }), setObsA: e => { this.setQ({ obsA: e.target.value }); this.guardarAcuerdos(e.target.value); }, obsList: [['Observaciones del asesor de partes', q.obsP], ['Observaciones del asesor de servicio', q.obs], ['Observaciones', q.obsF]].filter(x => (x[1] || '').trim()).map(x => ({ label: x[0], text: x[1] })),
       setLink: e => this.setQ({ link: this.normLink(e.target.value) }), selAll: e => { try { e.target.select(); } catch (x) {} }, linkHref: this.normLink(q.link), setOr: e => this.setQ({ or: e.target.value }), setCliente: e => this.setQ({ cliente: e.target.value }), setTel: e => this.setQ({ tel: e.target.value }),
       setPlaca: e => this.setQ({ placa: e.target.value }), setKm: e => this.setQ({ km: e.target.value }), setVehiculo: e => this.setQ({ vehiculo: e.target.value }),
       setAnio: e => this.setQ({ anio: e.target.value }), setTexto: e => this.setQ({ texto: e.target.value }),
