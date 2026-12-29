@@ -2113,7 +2113,8 @@ class Component extends DCLogic {
       this.setState({ msg: back && back.v === val ? 'NUBE OK: se pudo escribir, leer y borrar en cotizador/presupuestos/. Ya puedes activar el link corto. (La prueba no revisa historial ni ajustes: esos se comprueban al publicar el historial.)' : 'NUBE CON PROBLEMAS: se escribió pero no se pudo leer de vuelta.' });
     } catch (e) { console.warn(e); this.setState({ msg: 'NUBE BLOQUEADA: ' + (/permission/i.test(e.message) ? 'las reglas de Firebase no permiten escribir en cotizador/presupuestos/.' : e.message) }); }
   }
-  sigItems(q) { try { return JSON.stringify(this.clientPayload(q).q.items); } catch (e) { return ''; } }
+  // Huella de lo que ve el cliente: si cambia (puntos, observaciones o datos del encabezado), se vuelve a guardar en la nube antes de dar el link corto.
+  sigItems(q) { try { const c = this.clientPayload(q).q; return JSON.stringify([c.items, c.obs, c.obsP, c.obsF, c.cliente, c.vehiculo, c.anio, c.placa, c.km, c.asesor, c.link]); } catch (e) { return ''; } }
   // Equipo del administrador: la pestaña Base solo existe en navegadores que abrieron una vez el link con el código secreto.
   adminHash() { return '97e583b50426dac4198ee4aba6a6a6b3841114793b99d62f1821819480f68e9e'; }
   // Código de administrador propio (se cambia desde la pestaña Base): vive en la nube; el fijo de arriba queda como código de recuperación.
