@@ -1,40 +1,40 @@
 {
- "ver": "2026-11-27",
+ "ver": "2026-12-30",
  "aceites": [
   {
    "n": "ACEITE 5W30 BIZOL FULL SINTETICO",
    "v": "5W30",
-   "p": 112.5,
+   "p": 117.38,
    "d": true
   },
   {
    "n": "ACEITE 10W30 SYNTHETIC BLEND",
    "v": "10W30",
-   "p": 90,
+   "p": 78.47,
    "d": true
   },
   {
-   "n": "ACEITE FULL SINTETICO 15W40 COAST.",
+   "n": "ACEITE 15W40 HD TBN PLUS SINTETICO BIZOL",
    "v": "15W40",
-   "p": 90,
+   "p": 67.04,
    "d": true
   },
   {
    "n": "ACEITE 20W50 BENZOL",
    "v": "20W50",
-   "p": 92.4,
+   "p": 89.18,
    "d": true
   },
   {
    "n": "ACEITE FULL SINTETICO 5W40",
    "v": "5W40",
-   "p": 112.5,
+   "p": 94.53,
    "d": true
   },
   {
-   "n": "ACEITE 10W40 FULL SINTETICO",
+   "n": "ACEITE 10W40 FULL RP",
    "v": "10W40",
-   "p": 135.83,
+   "p": 105.2,
    "d": true
   },
   {
